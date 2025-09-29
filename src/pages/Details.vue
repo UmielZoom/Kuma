@@ -429,6 +429,7 @@
                 ref="confirmPause"
                 :yes-text="$t('Yes')"
                 :no-text="$t('No')"
+                :show-checkbox="true"
                 @yes="pauseMonitor"
             >
                 {{ $t("pauseMonitorMsg") }}
@@ -705,9 +706,21 @@ export default {
 
         /**
          * Request that this monitor is paused
+         * @param {boolean} doNotShowAgain Whether user checked "do not show again"
          * @returns {void}
          */
-        pauseMonitor() {
+        pauseMonitor(doNotShowAgain = false) {
+            // If user checked "do not show again", save the setting
+            if (doNotShowAgain) {
+                this.$root.getSocket().emit("setSettings", {
+                    skipPauseConfirm: true
+                }, "", (res) => {
+                    if (res.ok && this.$root.info) {
+                        this.$root.info.skipPauseConfirm = true;
+                    }
+                });
+            }
+
             this.$root
                 .getSocket()
                 .emit("pauseMonitor", this.monitor.id, (res) => {
